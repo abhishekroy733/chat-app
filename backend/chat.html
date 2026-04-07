@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Chat</title>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+
+<body>
+
+<h2>Chat Rooms</h2>
+
+<input id="username" placeholder="Enter username">
+<input id="room" placeholder="Enter room name">
+<button onclick="joinRoom()">Join Room</button>
+
+<br><br>
+
+<input id="message" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+
+<ul id="messages"></ul>
+
+<script>
+
+var socket = io();
+var currentRoom = "";
+
+// Join room
+function joinRoom(){
+
+    var username = document.getElementById("username").value;
+    var room = document.getElementById("room").value;
+
+    currentRoom = room;
+
+    socket.emit("join",{
+        username: username,
+        room: room
+    });
+
+}
+
+
+// Receive messages
+socket.on("message", function(msg){
+
+    var li = document.createElement("li");
+    li.innerText = msg;
+
+    document.getElementById("messages").appendChild(li);
+
+});
+
+
+// Send message
+function sendMessage(){
+
+    var username = document.getElementById("username").value;
+    var message = document.getElementById("message").value;
+
+    socket.emit("message",{
+        username: username,
+        room: currentRoom,
+        message: message
+    });
+
+    document.getElementById("message").value="";
+
+}
+
+</script>
+
+</body>
+
+</html>
